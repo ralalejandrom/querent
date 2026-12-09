@@ -27,59 +27,356 @@
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script>try{var d=JSON.stringify({p:location.pathname+location.search,r:document.referrer});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/collect',d)))fetch('/api/collect',{method:'POST',body:d,keepalive:true}).catch(function(){})}catch(e){}</script>
+<script>document.documentElement.classList.add('js')</script>
 <style>
 @font-face{font-family:"DM Sans";src:url(/fonts/dm-sans-var.woff2) format("woff2");font-weight:100 1000;font-display:swap}
 :root{
-  --bg:#000000; --ink:#F5F5F7; --muted:#8A9099; --faint:#4A4F57; --blue:#4F86F7;
+  --bg:#000000; --surface:#0B0C0F; --surface-2:#111318; --line:#1E2127; --line-2:#2A2E35;
+  --ink:#F5F5F7; --ink-2:#C9CDD3; --muted:#8A9099; --faint:#4A4F57;
+  --blue:#4F86F7; --cyan:#5FD3E6; --lemon:#E9EE9A; --ok:#6FD19B; --err:#FF8A7A;
   --sans:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --pad:max(24px,env(safe-area-inset-left,0px));
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;font-size:16px;line-height:1.55}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:var(--pad)}
 
-.page{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;
-  padding:max(22px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) max(22px,env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px))}
-
-.brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);opacity:.92;justify-self:start}
+/* Top bar */
+.top{position:absolute;inset:0 0 auto 0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:max(22px,env(safe-area-inset-top,0px)) var(--pad) 0}
+.brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);opacity:.92}
 .brand svg{width:26px;height:26px;display:block}
 .brand span{font-weight:500;font-size:19px;letter-spacing:-.02em}
+.nav{display:flex;align-items:center;gap:26px;font-size:14.5px}
+.nav a{text-decoration:none;color:var(--muted);transition:color .2s}
+.nav a:hover{color:var(--ink)}
+.nav .signin{color:var(--ink);border:1px solid var(--line-2);border-radius:999px;padding:7px 15px}
+.nav .signin:hover{border-color:var(--muted)}
+@media (max-width:640px){.nav .hide-sm{display:none}}
 
-.stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(32px,6vh,60px);text-align:center;padding-block:clamp(20px,4vh,48px)}
+/* Opening screen (unchanged from the teaser) */
+.hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(32px,6vh,60px);text-align:center;
+  padding:clamp(84px,12vh,120px) var(--pad) clamp(72px,10vh,104px);position:relative}
 .orb{display:block;height:clamp(280px,50vh,600px);width:auto;max-width:72vw;object-fit:contain}
 .line{margin:0 auto;font-weight:400;font-size:clamp(22px,3vw,36px);line-height:1.2;letter-spacing:-.022em;max-width:24ch;text-wrap:balance}
 .next{margin:18px 0 0;color:var(--muted);font-size:clamp(18px,2vw,24px);line-height:1.3;letter-spacing:-.015em}
+.cue{position:absolute;left:0;right:0;margin-inline:auto;width:max-content;bottom:max(22px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:10px;
+  color:var(--faint);font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
+.cue:hover{color:var(--muted)}
+.cue i{display:block;width:1px;height:34px;background:linear-gradient(var(--faint),transparent)}
 
-.foot{display:flex;justify-content:center;color:var(--faint);font-size:12px;letter-spacing:.04em}
+/* Sections */
+.sec{padding-block:clamp(88px,14vh,150px);border-top:1px solid var(--line)}
+.eyebrow{margin:0 0 18px;display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.eyebrow::before{content:"";width:8px;height:14px;border-radius:999px;background:linear-gradient(var(--blue),var(--cyan) 55%,var(--lemon))}
+h2{margin:0;font-weight:500;font-size:clamp(32px,4.6vw,56px);line-height:1.04;letter-spacing:-.035em;text-wrap:balance;max-width:18ch}
+.lede{margin:22px 0 0;color:var(--ink-2);font-size:clamp(18px,1.7vw,21px);line-height:1.5;max-width:44ch;text-wrap:pretty}
+.intro .lede{text-wrap:balance}
+.dim{color:var(--muted)}
 
+.intro{text-align:center}
+.intro h2{margin-inline:auto;max-width:20ch}
+.intro .lede{margin-inline:auto}
+.cta{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:40px}
+.pill{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#000;text-decoration:none;font:600 16px/1 var(--sans);padding:16px 24px;border-radius:999px;border:0;cursor:pointer;transition:opacity .2s}
+.pill:hover{opacity:.88}
+.pill:disabled{opacity:.55;cursor:default}
+.ghost{display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font:500 16px/1 var(--sans);padding:15px 22px;border-radius:999px;border:1px solid var(--line-2);transition:border-color .2s}
+.ghost:hover{border-color:var(--muted)}
+
+/* Researchers */
+.split{display:flex;flex-wrap:wrap;gap:clamp(40px,6vw,80px);align-items:flex-start;margin-top:56px}
+.points{flex:999 1 460px;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:36px 32px}
+.pt{border-top:1px solid var(--line-2);padding-top:20px}
+.pt h3{margin:0 0 8px;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.pt p{margin:0;color:var(--muted);font-size:15.5px;line-height:1.55}
+.mail{flex:1 1 340px;min-width:0;max-width:440px;border:1px solid var(--line-2);border-radius:22px;background:var(--surface);padding:24px;display:flex;flex-direction:column;gap:16px}
+.mail-h{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.paper{border-radius:14px;background:var(--surface-2);padding:18px;display:flex;flex-direction:column;gap:8px}
+.paper .k{margin:0;font-size:12px;font-weight:600;color:var(--blue)}
+.paper .t{margin:0;font-size:16px;font-weight:600;line-height:1.35}
+.paper .a{margin:0;font-size:13px;color:var(--muted)}
+.mail-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--ink-2)}
+.mail-row span.btn{background:var(--ink);color:#000;font-weight:600;border-radius:999px;padding:9px 15px;font-size:14px}
+.rec{border-top:1px solid var(--line);padding-top:16px;display:flex;gap:28px}
+.rec b{display:block;font-size:24px;font-weight:600;letter-spacing:-.02em}
+.rec span{font-size:13px;color:var(--muted)}
+.mail-note{margin:0;font-size:12px;color:var(--faint)}
+
+/* Forms */
+.formbox{margin-top:clamp(64px,10vh,96px);border:1px solid var(--line-2);border-radius:24px;background:var(--surface);padding:clamp(24px,4vw,44px);display:flex;flex-wrap:wrap;gap:36px 56px}
+.formbox .fi{flex:1 1 280px;min-width:0}
+.formbox h3{margin:0;font-size:clamp(24px,2.6vw,30px);font-weight:500;letter-spacing:-.025em;line-height:1.15}
+.formbox .fi p{margin:14px 0 0;color:var(--muted);font-size:15.5px;max-width:36ch}
+.formbox ul{margin:22px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;color:var(--ink-2);font-size:15px}
+.formbox li{display:flex;gap:10px;align-items:baseline}
+.formbox li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--cyan);transform:translateY(-2px)}
+.form{flex:2 1 420px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.f{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.f.full{grid-column:1/-1}
+.f .opt{font-weight:400;color:var(--muted)}
+.f input,.f select{font:400 15.5px var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--line-2);border-radius:12px;padding:13px 14px;width:100%;min-width:0;outline:none;transition:border-color .2s}
+.f input::placeholder{color:var(--faint)}
+.f input:focus,.f select:focus{border-color:var(--blue)}
+.f [aria-invalid=true]{border-color:var(--err)}
+.form .pill{margin-top:20px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.note{font-size:14px;color:var(--muted);margin:12px 0 0;min-height:1.4em}
+.note.ok{color:var(--ok)} .note.err{color:var(--err)}
+
+/* Journals */
+.steps{margin:56px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:36px 32px;counter-reset:s}
+.steps li{border-top:1px solid var(--line-2);padding-top:20px;counter-increment:s}
+.steps li::before{content:"0" counter(s);display:block;font-size:13px;font-weight:600;color:var(--faint);letter-spacing:.08em;margin-bottom:14px}
+.steps h3{margin:0 0 8px;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.steps p{margin:0;color:var(--muted);font-size:15.5px}
+.verify{margin-top:clamp(56px,8vh,80px);border-radius:20px;background:var(--surface);border:1px solid var(--line);padding:clamp(22px,3vw,32px)}
+.verify h3{margin:0;font-size:15px;font-weight:600;color:var(--ink-2)}
+.verify ul{margin:18px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 32px}
+.verify li{color:var(--muted);font-size:15px}
+.verify b{display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
+
+/* Closing */
+.coda{text-align:center}
+.coda img{height:120px;width:auto;display:block;margin:0 auto 36px;opacity:.95}
+.coda p{margin:0 auto;max-width:30ch;font-size:clamp(20px,2.2vw,26px);line-height:1.35;letter-spacing:-.02em;color:var(--ink-2);text-wrap:balance}
+
+.foot{border-top:1px solid var(--line);padding-block:28px max(28px,env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--faint)}
+.foot nav{display:flex;gap:22px;flex-wrap:wrap}
+.foot a{text-decoration:none;color:var(--muted)}
+.foot a:hover{color:var(--ink)}
+
+/* Motion */
 @media (prefers-reduced-motion: no-preference){
   .orb{animation:breathe 10s ease-in-out infinite, rise 2.4s cubic-bezier(.2,.7,.2,1) both}
   .line{animation:appear 2.2s ease .9s both}
   .next{animation:appear 2.6s ease 3.4s both}
+  .top{animation:appear 2s ease 4.6s both}
+  .cue{animation:appear 2s ease 5s both}
+  .cue i{animation:drip 2.8s ease-in-out 6s infinite}
   @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
   @keyframes rise{from{opacity:0;filter:blur(18px)}to{opacity:1;filter:blur(0)}}
   @keyframes appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes drip{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+  .js .rv{opacity:0;transform:translateY(18px);transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+  .js .rv.in{opacity:1;transform:none}
 }
 </style>
 </head>
 <body>
-<div class="page">
-  <a class="brand" href="/" aria-label="Lyncei">
+<header class="top">
+  <a class="brand" href="/" aria-label="Lyncei home">
     <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="46" cy="46" r="30" stroke="currentColor" stroke-width="10" fill="none"/><circle cx="46" cy="46" r="9" fill="currentColor"/><path d="M66 66l18 18" stroke="#4F86F7" stroke-width="10" stroke-linecap="round" fill="none"/></svg>
     <span>Lyncei</span>
   </a>
+  <nav class="nav" aria-label="Main">
+    <a class="hide-sm" href="#researchers">Researchers</a>
+    <a class="hide-sm" href="#journals">Journals</a>
+    <a class="signin" href="/login">Sign in</a>
+  </nav>
+</header>
 
-  <main class="stage">
+<main id="top">
+  <section class="hero" aria-labelledby="hero-h">
     <img class="orb" src="/img/lyncei-orb.webp" width="930" height="1704" alt="" fetchpriority="high" decoding="async">
     <div>
-      <h1 class="line">In 1603, four people in Rome set out to see what others couldn’t.</h1>
+      <h1 class="line" id="hero-h">In 1603, four people in Rome set out to see what others couldn’t.</h1>
       <p class="next">Science will need that again.</p>
     </div>
-  </main>
+    <a class="cue" href="#lyncei">Look closer<i aria-hidden="true"></i></a>
+  </section>
 
-  <footer class="foot">© 2026 Lyncei</footer>
-</div>
+  <section class="sec intro" id="lyncei" aria-labelledby="intro-h">
+    <div class="wrap rv">
+      <p class="eyebrow">Lyncei</p>
+      <h2 id="intro-h">Fast, paid peer review by verified, independent experts.</h2>
+      <p class="lede">Two reviews in about a week, with proof the judgment is human.</p>
+      <div class="cta">
+        <a class="pill" href="#apply">Become a founding reviewer</a>
+        <a class="ghost" href="#journals">For journals</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="researchers" aria-labelledby="res-h">
+    <div class="wrap">
+      <div class="rv">
+        <p class="eyebrow">For researchers</p>
+        <h2 id="res-h">About 20 minutes a week, on the record.</h2>
+        <p class="lede">Sign the judgments you already make in your head. Lyncei keeps the record; you keep your time.</p>
+      </div>
+      <div class="split">
+        <div class="points rv">
+          <div class="pt"><h3>One email a week</h3><p>One paper in your field, picked for you. Skip a week and nothing piles up.</p></div>
+          <div class="pt"><h3>Signed, with a forecast</h3><p>Your review carries your name, and how sure you are that the finding will hold.</p></div>
+          <div class="pt"><h3>A record that lasts</h3><p>Forecasts are checked as results come in. A verified record, yours to add to your CV.</p></div>
+          <div class="pt"><h3>Peers, not followers</h3><p>Discuss papers and open questions with verified researchers in your field.</p></div>
+        </div>
+        <aside class="mail rv" aria-label="Example of the weekly email">
+          <div class="mail-h"><span>Your week · Nephrology</span><span>Monday</span></div>
+          <div class="paper">
+            <p class="k">This week’s paper</p>
+            <p class="t">Decline in estimated glomerular filtration rate after dapagliflozin in heart failure with mildly reduced or preserved ejection fraction</p>
+            <p class="a">Mc Causland et al. · JAMA Cardiology</p>
+          </div>
+          <div class="mail-row"><span>About 20 minutes</span><span class="btn" aria-hidden="true">Review it</span></div>
+          <div class="rec">
+            <div><b>14</b><span>signed reviews</span></div>
+            <div><b>5 of 6</b><span>forecasts held</span></div>
+          </div>
+          <p class="mail-note">Example email. The numbers are illustrative.</p>
+        </aside>
+      </div>
+
+      <div class="formbox rv" id="apply">
+        <div class="fi">
+          <h3>Become a founding reviewer</h3>
+          <p>Review in your field for journals. Paid for every review delivered on time; payment never depends on the verdict.</p>
+          <ul><li>You choose how many per month</li><li>Private: only the journal sees it</li><li>A verified record for your CV</li></ul>
+        </div>
+        <form class="form" id="reviewer-form" novalidate>
+          <div class="grid">
+            <label class="f" for="ra-name">Full name<input id="ra-name" name="name" type="text" autocomplete="name" placeholder="Dr. Ana Ruiz" required maxlength="120"></label>
+            <label class="f" for="ra-email">Work email<input id="ra-email" name="email" type="email" autocomplete="email" placeholder="you@university.edu" required maxlength="254"></label>
+            <label class="f" for="ra-field">Field<input id="ra-field" name="field" type="text" placeholder="e.g. Nephrology" required maxlength="120"></label>
+            <label class="f" for="ra-inst">Institution<input id="ra-inst" name="institution" type="text" autocomplete="organization" placeholder="University, hospital or institute" required maxlength="200"></label>
+            <label class="f" for="ra-stage">Career stage<select id="ra-stage" name="careerStage"><option value="faculty">Faculty or principal investigator</option><option value="clinician">Clinician or clinician-scientist</option><option value="postdoc">Postdoc or fellow</option><option value="phd_student">PhD student</option><option value="industry">Industry researcher</option><option value="other">Other</option></select></label>
+            <label class="f" for="ra-rate">Reviews per month<select id="ra-rate" name="reviewsPerMonth"><option value="1">About 1</option><option value="2" selected>2 to 3</option><option value="4">4 or more</option></select></label>
+            <label class="f full" for="ra-orcid"><span>ORCID iD <span class="opt">(optional)</span></span><input id="ra-orcid" name="orcid" type="text" inputmode="numeric" placeholder="0000-0000-0000-0000" maxlength="60"></label>
+          </div>
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="pill" type="submit">Apply as a reviewer</button>
+          <p class="note" id="note-ra" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="journals" aria-labelledby="jr-h">
+    <div class="wrap">
+      <div class="rv">
+        <p class="eyebrow">For journals</p>
+        <h2 id="jr-h">Two independent reviews in about a week.</h2>
+        <p class="lede">From verified experts who are paid for their time, with proof that each judged on their own.</p>
+      </div>
+      <ol class="steps rv">
+        <li><h3>Send a manuscript</h3><p>We match two verified reviewers who have published on its topic and declared no conflicts.</p></li>
+        <li><h3>Reviews in about a week</h3><p>Written and signed by people. Paid only for on-time reviews you accept, never according to the verdict.</p></li>
+        <li><h3>Proof of independence</h3><p>Each pair of reviews comes with a report showing the two reviewers judged independently.</p></li>
+      </ol>
+      <div class="verify rv">
+        <h3>What “human-verified” means</h3>
+        <ul>
+          <li><b>The person is real.</b>Institutional email and ORCID confirmed, identity checked before the first payment.</li>
+          <li><b>The expertise is real.</b>Publications and affiliation confirmed; manuscripts only in topics they have published on.</li>
+          <li><b>The review is theirs.</b>Written and signed by the reviewer. Confidential manuscripts never go to AI tools.</li>
+        </ul>
+      </div>
+
+      <div class="formbox rv" id="pilot">
+        <div class="fi">
+          <h3>Start a pilot</h3>
+          <p>Tell us about your journal. We’ll reply within a week to talk it through. No commitment.</p>
+        </div>
+        <form class="form" data-interest="institutional" novalidate>
+          <div class="grid">
+            <label class="f" for="email-inst">Work email<input id="email-inst" type="email" name="email" placeholder="you@journal.org" autocomplete="email" required aria-describedby="note-inst"></label>
+            <label class="f" for="org-inst">Organization<input id="org-inst" type="text" name="organization" placeholder="Journal or publisher" autocomplete="organization" maxlength="200"></label>
+            <label class="f full" for="type-inst">Type of organization<select id="type-inst" name="partnerType"><option value="publisher" selected>Journal or publisher</option><option value="university">University or graduate program</option><option value="institute">Research institute or lab</option><option value="other">Other</option></select></label>
+          </div>
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="pill" type="submit">Request a pilot conversation</button>
+          <p class="note" id="note-inst" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec coda" aria-label="About the name">
+    <div class="wrap rv">
+      <img src="/img/lyncei-orb.webp" width="930" height="1704" alt="" loading="lazy" decoding="async">
+      <p>Lyncei takes its name from the Accademia dei Lincei, the academy of the lynx-eyed, founded in Rome in 1603.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <span>© 2026 Lyncei</span>
+  <nav aria-label="Footer">
+    <a href="/guidelines">Guidelines</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/terms">Terms</a>
+    <a href="/support">Support</a>
+    <a href="/login">Sign in</a>
+  </nav>
+</footer>
+
+<script>
+/* Fade sections in as they scroll into view. Content stays visible without JavaScript or with reduced motion. */
+(function(){
+  var items=document.querySelectorAll('.rv');
+  if(!('IntersectionObserver' in window)||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){items.forEach(function(el){el.classList.add('in');});return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px',threshold:0.08});
+  items.forEach(function(el){io.observe(el);});
+})();
+
+/* Founding reviewer application: posts to /api/reviewer-application. Success is shown only after the server saves it. */
+(function(){
+  var form=document.getElementById('reviewer-form'); if(!form) return;
+  var note=document.getElementById('note-ra'), btn=form.querySelector('button'), label=btn.textContent;
+  var MSG={name:'Enter your full name.',email:'Enter a valid email address, like name@university.edu.',field:'Tell us your field.',institution:'Tell us your institution.',orcid:'That ORCID iD doesn’t look right. It has 16 digits, like 0000-0002-1825-0097.'};
+  form.addEventListener('submit',async function(e){
+    e.preventDefault(); note.className='note'; note.textContent='';
+    form.querySelectorAll('[aria-invalid]').forEach(function(el){el.removeAttribute('aria-invalid');});
+    var data=Object.fromEntries(new FormData(form).entries());
+    var missing=['name','email','field','institution'].find(function(k){return !String(data[k]||'').trim();});
+    if(!missing && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(data.email).trim())) missing='email';
+    if(missing){ note.textContent=MSG[missing]; note.classList.add('err'); var el=form.querySelector('[name="'+missing+'"]'); el.setAttribute('aria-invalid','true'); el.focus(); return; }
+    btn.disabled=true; btn.textContent='Sending…';
+    try{
+      var res=await fetch('/api/reviewer-application',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+      var out=await res.json().catch(function(){return {};});
+      if(res.status===201){ note.textContent='Thanks. Your application is in; we’ll reply within a week.'; note.classList.add('ok'); form.reset(); }
+      else if(res.ok&&out.status==='exists'){ note.textContent='We already have an application from this email. We’ll be in touch.'; note.classList.add('ok'); }
+      else if(res.status===400){ note.textContent=MSG[out.field]||'Check the form and try again.'; note.classList.add('err'); if(out.field){var f=form.querySelector('[name="'+out.field+'"]'); if(f){f.setAttribute('aria-invalid','true'); f.focus();}} }
+      else if(res.status===429){ note.textContent='Too many attempts. Please try again in a few minutes.'; note.classList.add('err'); }
+      else { note.textContent='We couldn’t save your application. Please try again.'; note.classList.add('err'); }
+    }catch(err){ note.textContent='We couldn’t reach the server. Check your connection and try again.'; note.classList.add('err'); }
+    finally{ btn.disabled=false; btn.textContent=label; }
+  });
+})();
+
+/* Pilot requests: posts to /api/waitlist as an institutional interest. Success is shown only after the server confirms the row was saved. */
+(function(){
+  document.querySelectorAll('form[data-interest]').forEach(function(form){
+    var input=form.querySelector('input[type=email]'), btn=form.querySelector('button'), label=btn.textContent;
+    var note=document.getElementById(input.getAttribute('aria-describedby'));
+    form.addEventListener('submit',async function(e){
+      e.preventDefault(); note.className='note'; note.textContent=''; input.removeAttribute('aria-invalid');
+      var email=input.value.trim();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ note.textContent='Enter a valid email address, like editor@journal.org.'; note.classList.add('err'); input.setAttribute('aria-invalid','true'); input.focus(); return; }
+      btn.disabled=true; btn.textContent='Sending…';
+      try{
+        var res=await fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,interest:'institutional',website:form.querySelector('.hp').value,organization:form.querySelector('[name=organization]').value.trim(),partnerType:form.querySelector('[name=partnerType]').value})});
+        var data=await res.json().catch(function(){return {};});
+        if(res.status===201&&data.status==='added'){ note.textContent='Thanks. We’ll reach out within a week.'; note.classList.add('ok'); form.reset(); }
+        else if(res.ok&&data.status==='exists'){ note.textContent='We already have this email. We’ll be in touch.'; note.classList.add('ok'); }
+        else if(res.status===400){ note.textContent='Check the email address and try again.'; note.classList.add('err'); }
+        else if(res.status===429){ note.textContent='Too many attempts. Please try again in a few minutes.'; note.classList.add('err'); }
+        else { note.textContent='We couldn’t save your request. Please try again.'; note.classList.add('err'); }
+      }catch(err){ note.textContent='We couldn’t reach the server. Check your connection and try again.'; note.classList.add('err'); }
+      finally{ btn.disabled=false; btn.textContent=label; }
+    });
+  });
+})();
+</script>
 </body>
 </html>
